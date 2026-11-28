@@ -30,6 +30,30 @@ import path from 'path';
 import funnel from 'broccoli-funnel';
 import makeDebug from 'debug';
 import { externalName } from '@embroider/reverse-exports';
+import { exports as resolveExports } from 'resolve.exports';
+
+// Embroider imports each implicit module as `<package name>/<entry>`, so an
+// entry can also name an export subpath instead of a file. We request it
+// without the `.js`, so that is the subpath that has to be exported.
+function exportedSubpath(
+  packageJSON: Parameters<typeof externalName>[0],
+  localPath: string
+): string | undefined {
+  try {
+    let requested = localPath.replace(/\.js$/, '');
+    let resolved = resolveExports(packageJSON, requested, {
+      browser: true,
+      require: true,
+      conditions: ['module', 'webpack', 'development', 'production'],
+    });
+    if (resolved) {
+      return path.posix.join(packageJSON.name, localPath);
+    }
+  } catch {
+    // resolve.exports throws when the subpath is not exported
+  }
+  return undefined;
+}
 
 const debugTree = BroccoliDebug.buildDebugCallback('ember-auto-import');
 const debugWatch = makeDebug('ember-auto-import:watch');
@@ -195,7 +219,9 @@ export default class AutoImport implements AutoImportSharedAPI {
             let implicitModules = meta[kind];
             if (implicitModules) {
               for (let localPath of implicitModules) {
-                let specifier = externalName(dep.packageJSON, localPath);
+                let specifier =
+                  externalName(dep.packageJSON, localPath) ??
+                  exportedSubpath(dep.packageJSON, localPath);
                 if (!specifier) {
                   throw new Error(
                     `${dep.name} declared implicit-module ${localPath} but that is not accessible outside the package`
