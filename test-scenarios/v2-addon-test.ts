@@ -1,5 +1,5 @@
 import merge from 'lodash/merge';
-import { appScenarios, baseAddonInProject, baseApp, baseV2Addon } from './scenarios';
+import { appScenarios, baseAddonInProject, baseApp, baseV2Addon, linkFastboot } from './scenarios';
 import { PreparedApp, Project, Scenarios } from 'scenario-tester';
 import { setupFastboot } from './fastboot-helper';
 import QUnit from 'qunit';
@@ -295,9 +295,7 @@ function buildV2AddonWithDevDep() {
   return addon;
 }
 
-// ember-cli-fastboot 4.1.5 (latest) imports the AMD `ember` module and the
-// removed `inject as service` shape, neither of which work on ember-source 7+
-let scenarios = appScenarios.skip('lts').skip('canary').skip('beta').map('v2-addon', project => {
+let scenarios = appScenarios.skip('lts').map('v2-addon', project => {
   project.addDevDependency(buildV2Addon(project));
   project.addDevDependency(buildIntermediateV1Addon(project));
   project.addDevDependency(buildV2AddonWithExports('fourth-v2-addon'));
@@ -491,7 +489,7 @@ let scenarios = appScenarios.skip('lts').skip('canary').skip('beta').map('v2-add
     },
   });
 
-  project.linkDependency('ember-cli-fastboot', { baseDir: __dirname });
+  linkFastboot(project);
 });
 
 scenarios.forEachScenario(scenario => {

@@ -5,11 +5,6 @@ import merge from 'lodash/merge';
 const { module: Qmodule, test } = QUnit;
 
 appScenarios
-  // the synthesized addon uses classic `Component.extend({ layout })`, which
-  // ember-source 7 no longer auto-associates with the classic component
-  // manager
-  .skip('canary')
-  .skip('beta')
   .map('merged', project => {
     let innerLib = project.addDevDependency('inner-lib', {
       files: {
@@ -142,6 +137,9 @@ appScenarios
           `,
         },
         templates: {
+          // the default welcome page uses @glimmer/component 1, which imports the
+          // `ember` module that ember-source 7 removed
+          'application.hbs': '{{outlet}}',
           'index.hbs': `
             <div data-test="own-inner-lib">{{this.ownInnerLib}}</div>
             <div data-test="own-inner-lib2">{{this.ownInnerLib2}}</div>

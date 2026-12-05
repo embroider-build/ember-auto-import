@@ -1,4 +1,4 @@
-import { appScenarios } from './scenarios';
+import { appScenarios, linkFastboot } from './scenarios';
 import { PreparedApp } from 'scenario-tester';
 import QUnit from 'qunit';
 import merge from 'lodash/merge';
@@ -8,12 +8,8 @@ import { CHECK_SCRIPTS_MODULE } from './static-import-test';
 const { module: Qmodule, test } = QUnit;
 
 appScenarios
-  // ember-cli-fastboot 4.1.5 (latest) imports the AMD `ember` module and the
-  // removed `inject as service` shape, neither of which work on ember-source 7+
-  .skip('canary')
-  .skip('beta')
   .map('dynamic-import', project => {
-    project.linkDependency('ember-cli-fastboot', { baseDir: __dirname });
+    linkFastboot(project);
 
     merge(project.files, {
       'ember-cli-build.js': `
@@ -78,6 +74,9 @@ appScenarios
           `,
         },
         templates: {
+          // the default welcome page uses @glimmer/component 1, which imports the
+          // `ember` module that ember-source 7 removed
+          'application.hbs': '{{outlet}}',
           'dynamic-import.hbs': `<div data-test="dynamic-import-result">{{this.model.result}}</div>`,
           'dynamic-flavor.hbs': `<div data-test="dynamic-import-result">{{this.model.name}}</div>`,
           'native-import.hbs': `<div data-test="dynamic-import-result">{{this.model.name}}</div>`,
