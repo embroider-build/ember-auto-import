@@ -1,4 +1,4 @@
-import { appScenarios } from './scenarios';
+import { appScenarios, linkFastboot } from './scenarios';
 import { PreparedApp } from 'scenario-tester';
 import QUnit from 'qunit';
 import merge from 'lodash/merge';
@@ -6,12 +6,8 @@ import { setupFastboot } from './fastboot-helper';
 const { module: Qmodule, test } = QUnit;
 
 appScenarios
-  // ember-cli-fastboot 4.1.5 (latest) imports the AMD `ember` module and the
-  // removed `inject as service` shape, neither of which work on ember-source 7+
-  .skip('canary')
-  .skip('beta')
   .map('import-sync', project => {
-    project.linkDependency('ember-cli-fastboot', { baseDir: __dirname });
+    linkFastboot(project);
     project.linkDependency('@embroider/macros', { baseDir: __dirname });
 
     merge(project.files, {
@@ -48,6 +44,9 @@ appScenarios
 
         `,
         templates: {
+          // the default welcome page uses @glimmer/component 1, which imports the
+          // `ember` module that ember-source 7 removed
+          'application.hbs': '{{outlet}}',
           'import-sync.hbs': `<div data-test="import-sync-result">{{this.model}}</div>`,
           'import-sync-relative-template.hbs': `<div data-test="import-sync-result">{{this.model.message}}</div>`,
           'import-sync-flavor.hbs': `<div data-test="import-sync-result">{{this.model.name}}</div>`,

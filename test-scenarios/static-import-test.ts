@@ -1,4 +1,4 @@
-import { appScenarios } from './scenarios';
+import { appScenarios, linkFastboot } from './scenarios';
 import { PreparedApp, Project } from 'scenario-tester';
 import QUnit from 'qunit';
 import merge from 'lodash/merge';
@@ -23,7 +23,7 @@ export const CHECK_SCRIPTS_MODULE = `export default async function checkScripts(
 }`;
 
 function staticImportTest(project: Project) {
-  project.linkDependency('ember-cli-fastboot', { baseDir: __dirname });
+  linkFastboot(project);
   project.linkDependency('moment', { baseDir: __dirname });
   project.linkDependency('lodash-es', { baseDir: __dirname });
 
@@ -390,13 +390,9 @@ function staticImportTest(project: Project) {
   });
 }
 
-// skipped due to https://github.com/emberjs/ember.js/issues/20984
-let scenarios = appScenarios
-  .skip('canary')
-  .skip('beta')
-  .map('static-import', project => {
-    staticImportTest(project);
-  });
+let scenarios = appScenarios.map('static-import', project => {
+  staticImportTest(project);
+});
 
 scenarios.forEachScenario(scenario => {
   Qmodule(scenario.name, function (hooks) {

@@ -69,9 +69,13 @@ appScenarios
           };
         `,
         config: {
+          // Old enough to need `let` transpiled, new enough to skip the
+          // computed-properties transform. Since Babel 7.29.7 that transform uses
+          // a `defineAccessor` helper, and ember-source 3.28 imports every
+          // helper from its own `ember-babel` module, which doesn't have it.
           'targets.js': `
             module.exports = {
-              browsers: ['ie 11']
+              browsers: ['chrome 49']
             };
           `,
         },
