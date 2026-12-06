@@ -4,8 +4,11 @@ import { PreparedApp } from 'scenario-tester';
 import QUnit from 'qunit';
 const { module: Qmodule, test } = QUnit;
 
+// Not ember3: ember-source 3.28 compiles itself for the app's targets, and since
+// Babel 7.29.7 the computed-properties transform needs a `defineAccessor` helper
+// that 3.28's `ember-babel` module doesn't have. 3.4 ships prebuilt.
 appScenarios
-  .only('ember3')
+  .only('lts')
   .map('browser-targets', project => {
     project.addDevDependency('needs-babel', {
       files: {
@@ -69,13 +72,9 @@ appScenarios
           };
         `,
         config: {
-          // Old enough to need `let` transpiled, new enough to skip the
-          // computed-properties transform. Since Babel 7.29.7 that transform uses
-          // a `defineAccessor` helper, and ember-source 3.28 imports every
-          // helper from its own `ember-babel` module, which doesn't have it.
           'targets.js': `
             module.exports = {
-              browsers: ['chrome 49']
+              browsers: ['ie 11']
             };
           `,
         },
