@@ -93,6 +93,8 @@ async function ember3(project: Project) {
 async function release(project: Project) {
   project.linkDevDependency('ember-cli', { baseDir: __dirname, resolveName: 'ember-cli-latest' });
   project.linkDevDependency('ember-source', { baseDir: __dirname, resolveName: 'ember-source-latest' });
+  project.linkDevDependency('ember-resolver', { baseDir: __dirname, resolveName: 'ember-resolver' });
+  project.linkDevDependency('ember-cli-app-version', { baseDir: __dirname, resolveName: 'ember-cli-app-version' });
 }
 
 function releaseWithModules(mode: 'app' | 'addon') {
@@ -170,6 +172,18 @@ export function baseAddonInProject(project: Project) {
     output.linkDependency('ember-cli-htmlbars', { baseDir: __dirname, resolveName: 'ember-cli-htmlbars6' });
   }
   return output;
+}
+
+// ember-cli-fastboot 4 imports the AMD `ember` module and `inject` from
+// `@ember/service`, which ember-source 7 removed. 6 imports neither, but its
+// `service` import needs Ember 4.1, so the Ember 3 scenarios keep 4.
+export function linkFastboot(project: Project) {
+  let emberSource = (project as any).dependencyLinks.get('ember-source')?.resolveName;
+  let emberThree = ['ember-source-lts', 'ember-source-3'].includes(emberSource);
+  project.linkDependency('ember-cli-fastboot', {
+    baseDir: __dirname,
+    resolveName: emberThree ? 'ember-cli-fastboot' : 'ember-cli-fastboot-6',
+  });
 }
 
 export function baseV2Addon() {

@@ -1,4 +1,4 @@
-import { appScenarios, baseAddonInProject, baseApp } from './scenarios';
+import { appScenarios, baseAddonInProject, baseApp, linkFastboot } from './scenarios';
 import { PreparedApp, Project, Scenarios } from 'scenario-tester';
 import QUnit from 'qunit';
 import merge from 'lodash/merge';
@@ -185,12 +185,9 @@ function projectFiles() {
 }
 
 appScenarios
-  // skipped due to https://github.com/emberjs/ember.js/issues/20984
-  .skip('canary')
-  .skip('beta')
   .map('indirect', project => {
     project.addDevDependency(makeAddon(project));
-    project.linkDependency('ember-cli-fastboot', { baseDir: __dirname });
+    linkFastboot(project);
 
     merge(project.files, projectFiles());
   })
