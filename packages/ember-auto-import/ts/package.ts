@@ -608,6 +608,11 @@ export default class Package {
       );
     }
 
+    // No owning package root: the transforms find each template's package
+    // from its absolute filename, so this works for every v2 addon we build.
+    let templateMacros = MacrosConfig.transforms();
+    templateMacros.setConfig(macrosConfig);
+
     const babelPluginPrecompile = ensureModuleApiPolyfill
       ? [
           require.resolve('babel-plugin-htmlbars-inline-precompile'),
@@ -628,8 +633,7 @@ export default class Package {
       : [
           require.resolve('babel-plugin-ember-template-compilation'),
           {
-            // As above, we present the AST transforms in reverse order
-            // transforms: [...pluginInfo.plugins].reverse(),
+            transforms: templateMacros.plugins,
             compilerPath: require.resolve(templateCompilerPath),
             enableLegacyModules: [
               'ember-cli-htmlbars',

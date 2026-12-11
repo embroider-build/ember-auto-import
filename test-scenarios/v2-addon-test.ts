@@ -243,6 +243,25 @@ function buildV2AddonWithMacros() {
             return getOwnConfig().message;
           }
         `,
+        components: {
+          'template-macros.js': `
+            import { setComponentTemplate } from "@ember/component";
+            import { precompileTemplate } from "@ember/template-compilation";
+            import templateOnlyComponent from "@ember/component/template-only";
+            export default setComponentTemplate(
+              precompileTemplate(
+                \`{{#if (macroCondition (macroGetOwnConfig "enabled"))}}
+                  <div data-test="macro-condition">enabled branch</div>
+                {{else}}
+                  <div data-test="macro-condition">disabled branch</div>
+                {{/if}}
+                <div data-test="macro-get-own-config">{{macroGetOwnConfig "message"}}</div>\`,
+                { strictMode: true }
+              ),
+              templateOnlyComponent()
+            );
+          `,
+        },
       },
     },
   });
@@ -255,6 +274,7 @@ function buildV2AddonWithMacros() {
   };
   addon.pkg.exports = {
     '.': './dist/index.js',
+    './components/*': './dist/components/*.js',
   };
   return addon;
 }
@@ -317,6 +337,7 @@ let scenarios = appScenarios.skip('lts').map('v2-addon', project => {
             setConfig: {
               'macro-using-addon': {
                 message: 'hello from the app',
+                enabled: true,
               }
             }
           }
@@ -482,6 +503,26 @@ let scenarios = appScenarios.skip('lts').map('v2-addon', project => {
           module('Unit | v2-addon with dev-dep', function () {
             test('should not consume dev-dep from npm', function(assert) {
                assert.ok(makeObject(), 'this will throw if we actually consume the dev dep from npm');
+            });
+          });
+        `,
+      },
+      integration: {
+        'template-macros-test.js': `
+          import { module, test } from 'qunit';
+          import { setupRenderingTest } from 'ember-qunit';
+          import { render } from '@ember/test-helpers';
+          import { hbs } from 'ember-cli-htmlbars';
+          import TemplateMacros from 'macro-using-addon/components/template-macros';
+
+          module('Integration | v2-addon with template macros', function (hooks) {
+            setupRenderingTest(hooks);
+
+            test('the addon ran the macros in its templates', async function (assert) {
+              this.set('TemplateMacros', TemplateMacros);
+              await render(hbs\`<this.TemplateMacros />\`);
+              assert.strictEqual(document.querySelector('[data-test="macro-condition"]').textContent.trim(), 'enabled branch');
+              assert.strictEqual(document.querySelector('[data-test="macro-get-own-config"]').textContent.trim(), 'hello from the app');
             });
           });
         `,
