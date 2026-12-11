@@ -1,5 +1,28 @@
 # Changelog
 
+## Release (2026-12-11)
+
+* ember-auto-import 2.13.2 (patch)
+
+#### :bug: Bug Fix
+* `ember-auto-import`
+  * [#724](https://github.com/embroider-build/ember-auto-import/pull/724) Run @embroider/macros template transforms on v2 addons ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :house: Internal
+* Other
+  * [#726](https://github.com/embroider-build/ember-auto-import/pull/726) Update release-plan ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#723](https://github.com/embroider-build/ember-auto-import/pull/723) Fix the test scenarios for Ember 7 as the release ([@aklkv](https://github.com/aklkv))
+  * [#713](https://github.com/embroider-build/ember-auto-import/pull/713) Fix CI ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+* `ember-auto-import`
+  * [#725](https://github.com/embroider-build/ember-auto-import/pull/725) Revert "Prepare Release v2.13.2" ([@NullVoxPopuli](https://github.com/NullVoxPopuli))
+  * [#715](https://github.com/embroider-build/ember-auto-import/pull/715) Prepare Release v2.13.2 ([@github-actions[bot]](https://github.com/apps/github-actions))
+
+#### Committers: 4
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+- Alexey Kulakov ([@aklkv](https://github.com/aklkv))
+- GitHub Actions [Bot] ([@github-actions](https://github.com/apps/github-actions))
+- [@NullVoxPopuli](https://github.com/NullVoxPopuli)
+
 ## Release (2026-03-29)
 
 * ember-auto-import 2.13.1 (patch)
