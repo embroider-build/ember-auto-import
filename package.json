@@ -20,7 +20,7 @@
     "eslint-plugin-node": "^6.0.1",
     "eslint-plugin-prettier": "^3.3.0",
     "prettier": "^2.2.1",
-    "release-plan": "^0.17.4"
+    "release-plan": "^0.20.1"
   },
   "pnpm": {
     "patchedDependencies": {
