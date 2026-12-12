@@ -205,6 +205,69 @@ function buildV2AddonWithExports(name: string) {
   return addon;
 }
 
+function buildV2AddonWithSubpathImplicitModules(name: string) {
+  let addon = new Project(name, {
+    files: {
+      'addon-main.js': `
+        const { addonV1Shim } = require('@embroider/addon-shim');
+        module.exports = addonV1Shim(__dirname);
+      `,
+      dist: {
+        'routes.js': `
+          export default function() { return "${name} implicit module" }
+        `,
+        'test-support.js': `
+          export default function() { return "${name} implicit test module" }
+        `,
+      },
+    },
+  });
+  addon.linkDependency('@embroider/addon-shim', { baseDir: __dirname });
+  addon.pkg.keywords = addon.pkg.keywords ? [...addon.pkg.keywords, 'ember-addon'] : ['ember-addon'];
+  addon.pkg['ember-addon'] = {
+    version: 2,
+    type: 'addon',
+    main: './addon-main.js',
+    'implicit-modules': ['./routes.js'],
+    'implicit-test-modules': ['./test-support.js'],
+  };
+  addon.pkg.exports = {
+    './routes': './dist/routes.js',
+    './routes.js': './dist/routes.js',
+    './test-support': './dist/test-support.js',
+    './test-support.js': './dist/test-support.js',
+  };
+  return addon;
+}
+
+function buildV2AddonWithPatternExports(name: string) {
+  let addon = new Project(name, {
+    files: {
+      'addon-main.js': `
+        const { addonV1Shim } = require('@embroider/addon-shim');
+        module.exports = addonV1Shim(__dirname);
+      `,
+      dist: {
+        'routes.js': `
+          export default function() { return "${name} implicit module" }
+        `,
+      },
+    },
+  });
+  addon.linkDependency('@embroider/addon-shim', { baseDir: __dirname });
+  addon.pkg.keywords = addon.pkg.keywords ? [...addon.pkg.keywords, 'ember-addon'] : ['ember-addon'];
+  addon.pkg['ember-addon'] = {
+    version: 2,
+    type: 'addon',
+    main: './addon-main.js',
+    'implicit-modules': ['./routes'],
+  };
+  addon.pkg.exports = {
+    './*': './dist/*.js',
+  };
+  return addon;
+}
+
 function buildInnerV2Addon(name: string) {
   let addon = new Project(name, {
     files: {
@@ -319,6 +382,8 @@ let scenarios = appScenarios.skip('lts').map('v2-addon', project => {
   project.addDevDependency(buildV2Addon(project));
   project.addDevDependency(buildIntermediateV1Addon(project));
   project.addDevDependency(buildV2AddonWithExports('fourth-v2-addon'));
+  project.addDevDependency(buildV2AddonWithSubpathImplicitModules('subpath-implicit-addon'));
+  project.addDevDependency(buildV2AddonWithPatternExports('pattern-implicit-addon'));
   project.addDevDependency(buildV2AddonWithMacros());
   project.addDevDependency(buildV2AddonWithDevDep());
 
@@ -494,6 +559,15 @@ let scenarios = appScenarios.skip('lts').map('v2-addon', project => {
             })
             test('addon with exports, customizeMeta, and renamed-modules can inject implicit-modules', function (assert) {
               assert.strictEqual(globalThis.require('renamed-fourth-v2-addon/implicit').default(), 'fourth-v2-addon implicit module')
+            })
+            test('addon can declare implicit-modules as an export subpath', function (assert) {
+              assert.strictEqual(globalThis.require('subpath-implicit-addon/routes').default(), 'subpath-implicit-addon implicit module')
+            })
+            test('addon can declare an extensionless implicit-modules entry covered by a pattern export', function (assert) {
+              assert.strictEqual(globalThis.require('pattern-implicit-addon/routes').default(), 'pattern-implicit-addon implicit module')
+            })
+            test('addon can declare implicit-test-modules as an export subpath', function (assert) {
+              assert.strictEqual(globalThis.require('subpath-implicit-addon/test-support').default(), 'subpath-implicit-addon implicit test module')
             })
           });
         `,
